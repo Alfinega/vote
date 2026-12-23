@@ -1,21 +1,29 @@
-import { neon } from "@neondatabase/serverless";
+import { Pool } from "pg";
 
-let _db: ReturnType<typeof neon> | null = null;
+let _pool: Pool | null = null;
 
-function db() {
-  if (_db) return _db;
+function pool() {
+  if (_pool) return _pool;
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is not set. Add it to .env.local or Vercel project settings.");
   }
-  _db = neon(process.env.DATABASE_URL);
-  return _db;
+  _pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  return _pool;
 }
 
-// Always returns a plain array — safe with Neon 1.x return types
-async function q(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
-  const result = await db()(strings, ...values);
-  return Array.isArray(result) ? result : [];
+// Tagged-template query helper backed by the `pg` driver (works with any
+// standard PostgreSQL server, including local Postgres and Neon over TCP).
+export async function sql(strings: TemplateStringsArray, ...values: unknown[]): Promise<any[]> {
+  let text = "";
+  for (let i = 0; i < strings.length; i++) {
+    text += strings[i];
+    if (i < values.length) text += `$${i + 1}`;
+  }
+  const result = await pool().query(text, values);
+  return result.rows;
 }
+
+const q = sql;
 
 // ── Elections ─────────────────────────────────────────────────────────────────
 
@@ -188,11 +196,25 @@ export async function castVotes(
   studentId: number,
   selections: { position_id: number; candidate_id: number }[]
 ) {
-  await q`INSERT INTO voter_records (election_id, student_id) VALUES (${electionId}, ${studentId})`;
-  for (const sel of selections) {
-    await q`
-      INSERT INTO votes (election_id, position_id, candidate_id)
-      VALUES (${electionId}, ${sel.position_id}, ${sel.candidate_id})`;
+  const client = await pool().connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "INSERT INTO voter_records (election_id, student_id) VALUES ($1, $2)",
+      [electionId, studentId]
+    );
+    for (const sel of selections) {
+      await client.query(
+        "INSERT INTO votes (election_id, position_id, candidate_id) VALUES ($1, $2, $3)",
+        [electionId, sel.position_id, sel.candidate_id]
+      );
+    }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
   }
 }
 

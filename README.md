@@ -1,7 +1,7 @@
 # 🗳️ VoteSecure — School E-Voting System
 
 A secure, modern digital voting system built for Ugandan secondary schools.
-Built with **Next.js 14**, **Neon (PostgreSQL)**, and **Tailwind CSS**.
+Built with **Next.js 16**, **PostgreSQL** (local or Neon), and **Tailwind CSS**.
 
 ---
 
@@ -27,9 +27,9 @@ Built with **Next.js 14**, **Neon (PostgreSQL)**, and **Tailwind CSS**.
 
 | Layer    | Technology                        |
 |----------|-----------------------------------|
-| Frontend | Next.js 14 (App Router)           |
+| Frontend | Next.js 16 (App Router)           |
 | Styling  | Tailwind CSS                      |
-| Database | Neon (serverless PostgreSQL)      |
+| Database | PostgreSQL (raw `pg` driver)      |
 | Auth     | bcryptjs PIN hashing              |
 | Hosting  | Vercel (recommended)              |
 
@@ -50,10 +50,13 @@ cd vote
 npm install
 ```
 
-### 3. Set up Neon
+### 3. Set up PostgreSQL
 
-1. Go to [console.neon.tech](https://console.neon.tech) and create a free project.
-2. Copy your **Connection String** from the dashboard.
+Works with any standard PostgreSQL server (local or hosted, e.g. Neon). Create a database:
+
+```bash
+createdb vote
+```
 
 ### 4. Configure environment
 
@@ -61,19 +64,20 @@ npm install
 cp .env.example .env.local
 ```
 
-Edit `.env.local`:
+Edit `.env.local` (URL-encode special characters in the password, e.g. `@` → `%40`):
 
 ```
-DATABASE_URL="postgresql://user:password@ep-xxxx.us-east-2.aws.neon.tech/neondb?sslmode=require"
+DATABASE_URL="postgresql://user:password@localhost:5432/vote"
+JWT_SECRET="replace-with-a-long-random-secret"
 ```
 
 ### 5. Set up the database schema
 
-Paste the contents of `lib/schema.sql` into the **Neon SQL Editor**, or run:
-
 ```bash
-psql $DATABASE_URL -f lib/schema.sql
+psql "postgresql://user:password@localhost:5432/vote" -f lib/schema.sql
 ```
+
+The default admin login is `admin` / `admin123` (change it in Settings after logging in).
 
 ### 6. Run locally
 
@@ -92,7 +96,7 @@ npm install -g vercel
 vercel
 ```
 
-Add `DATABASE_URL` in your Vercel project's **Environment Variables** settings.
+Add `DATABASE_URL` and `JWT_SECRET` in your Vercel project's **Environment Variables** settings.
 
 ---
 

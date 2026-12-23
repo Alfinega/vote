@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { neon } from "@neondatabase/serverless";
+import { sql } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
 export async function GET() {
@@ -7,7 +7,6 @@ export async function GET() {
     if (!process.env.DATABASE_URL) {
       return NextResponse.json({ success: false, error: "DATABASE_URL is not set" }, { status: 500 });
     }
-    const sql = neon(process.env.DATABASE_URL);
 
     // ── Create tables ──────────────────────────────────────────────────────────
     await sql`CREATE TABLE IF NOT EXISTS admins (

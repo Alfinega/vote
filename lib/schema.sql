@@ -1,5 +1,5 @@
 -- VoteSecure — Full Database Schema
--- Paste this entire file into your Neon SQL Editor and Run it once.
+-- Run once with: psql "$DATABASE_URL" -f lib/schema.sql
 -- Safe to re-run (uses IF NOT EXISTS / ON CONFLICT).
 
 CREATE TABLE IF NOT EXISTS admins (
@@ -67,5 +67,5 @@ CREATE TABLE IF NOT EXISTS votes (
 -- Default admin: username=admin  password=admin123
 -- Hash generated with bcrypt rounds=10
 INSERT INTO admins (username, password_hash)
-VALUES ('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy')
+VALUES ('admin', '$2b$10$WkK1rErHMwdsxDYVrZTTQe1ZcsuSh7Fe0l0K4r.infp.t40lvN7h.')
 ON CONFLICT (username) DO NOTHING;

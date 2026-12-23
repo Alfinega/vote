@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { getAdminByUsername } from "@/lib/db";
+import { getAdminByUsername, sql } from "@/lib/db";
 import { verifyAdminToken } from "@/lib/auth";
-import { neon } from "@neondatabase/serverless";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +24,6 @@ export async function POST(req: NextRequest) {
     if (!valid) return NextResponse.json({ error: "Current password is incorrect" }, { status: 401 });
 
     const new_hash = await bcrypt.hash(new_password, 10);
-    const sql = neon(process.env.DATABASE_URL!);
     await sql`UPDATE admins SET password_hash = ${new_hash} WHERE username = ${payload.username}`;
 
     return NextResponse.json({ success: true });
