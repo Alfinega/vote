@@ -1,29 +1,45 @@
 {
   "name": "vote",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "officer:create": "tsx scripts/create-officer.ts",
+    "demo": "tsx scripts/demo.ts",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:http": "tsx tests/http.ts"
   },
   "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "jose": "^6.2.2",
-    "next": "^16.2.2",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.1",
+    "@fontsource-variable/playfair-display": "^6.0.1",
+    "better-auth": "^1.7.32",
+    "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react-dom": "^19.2.4",
+    "tsx": "^4.23.16",
+    "write-excel-file": "^4.1.24",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.2",
-    "@types/bcryptjs": "^2.4.6",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.19.15",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "jsdom": "^31.3.0",
+    "node-html-parser": "^9.0.24",
+    "read-excel-file": "^9.3.32",
     "tailwindcss": "^4.2.2",
     "typescript": "^6.0.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
   }
 }
