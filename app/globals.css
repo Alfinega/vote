@@ -132,7 +132,7 @@
   .small { min-height: 40px; padding: .5rem .875rem; font-size: .8125rem; }
   a.btn-primary, a.btn-ghost { text-decoration: none; }
 
-  .shell { display: flex; min-height: 100vh; background: var(--color-ash-50); }
+  .shell { display: flex; flex-direction: column; min-height: 100vh; background: var(--color-ash-50); }
   .side { background: var(--color-maroon-800); color: var(--color-cream-100); width: 100%; padding: .75rem 1rem; }
   .side a { color: var(--color-cream-100); text-decoration: none; }
   .side .brand { display: flex; align-items: center; gap: .75rem; font-family: var(--font-display); font-weight: 700; }
@@ -148,8 +148,8 @@
   .main > * + * { margin-top: 1.25rem; }
   .main h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
   .main h2 { font-size: 1.1875rem; }
-  @media (max-width: 1023px) { .shell { flex-direction: column; } }
   @media (min-width: 1024px) {
+    .shell { flex-direction: row; }
     .side { width: 260px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 1.25rem 1rem; }
     .side nav { flex-direction: column; flex: 1; margin-top: 1.5rem; }
     .side .me { flex-direction: column; align-items: flex-start; }
@@ -243,6 +243,7 @@
 /* ── Printing: code slips and results ── */
 .slips { display: grid; grid-template-columns: 1fr 1fr; }
 .slip { border: 1px dashed #777; padding: 5mm 6mm; break-inside: avoid; font-size: 10pt; line-height: 1.4; background: #fff; color: #000; }
+.slip p { margin: 0 0 .6mm; }
 .slip .who { font-weight: 700; font-size: 12pt; }
 .slip .slipcode { font-family: ui-monospace, "Liberation Mono", "Courier New", monospace; font-weight: 700; font-size: 21pt; letter-spacing: .08em; margin: 1.5mm 0; }
 .print-only { display: none; }

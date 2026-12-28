@@ -1,155 +1,61 @@
-# 🗳️ VoteSecure — School E-Voting System
+# Makindye school elections
 
-A secure, modern digital voting system built for Ugandan secondary schools.
-Built with **Next.js 16**, **PostgreSQL** (local or Neon), and **Tailwind CSS**.
+Students vote with a one-time code. Voters and candidates both come from the school's biodata records, so there is no second student list. Next.js, PostgreSQL, Zod and Better Auth.
 
----
+Read `brain/README.md` before changing anything.
 
-## Features
+## How an election runs
 
-### Admin Panel
-- Create and manage elections with start/end dates
-- Add positions (Head Prefect, Sports Captain, etc.)
-- Add candidates per position with class and bio
-- Activate / close elections
-- Register students with hashed PINs
-- Live dashboard with system stats
+1. An **election teacher** names the election, its times and classes, adds posts, and picks candidates by searching biodata.
+2. A **returning officer** approves it. From then on nothing on the ballot can change.
+3. The **code desk** makes codes class by class and prints a sheet of slips to cut up.
+4. Each student types their 8-character code, votes, checks their choices and casts. The code never works again.
+5. After closing, the returning officer counts. Results appear on the hall screen and download as Excel.
 
-### Voting (coming soon)
-- Students log in with Student ID + PIN
-- Secret ballot — votes are anonymous
-- One vote per student per election
-- Results revealed only after election closes
+## Try it on your computer, with invented students
 
----
+You need Node 22 or newer and PostgreSQL 16 or newer.
 
-## Tech Stack
-
-| Layer    | Technology                        |
-|----------|-----------------------------------|
-| Frontend | Next.js 16 (App Router)           |
-| Styling  | Tailwind CSS                      |
-| Database | PostgreSQL (raw `pg` driver)      |
-| Auth     | bcryptjs PIN hashing              |
-| Hosting  | Vercel (recommended)              |
-
----
-
-## Getting Started
-
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/Alffy-Alfinega/vote.git
-cd vote
+```sh
+npm ci
+PRACTICE_SERVER=postgres://postgres:YOUR_PASSWORD@localhost:5432/postgres npm run demo
+npm run build && npm start
 ```
 
-### 2. Install dependencies
+`npm run demo` makes a separate practice database with 120 invented students and prints three staff sign-ins. Open http://localhost:3000/admin for staff and http://localhost:3000/vote for students.
 
-```bash
-npm install
+## Connect it to biodata
+
+Biodata must be at version 3 first. Take a backup, then run this once, as the owner of the biodata database:
+
+```sh
+OWNER_DATABASE_URL=... VOTING_APP_PASSWORD=... npm run db:migrate
 ```
 
-### 3. Set up PostgreSQL
+It adds one schema, `voting`, and one restricted login, `voting_app`. It changes no biodata table. Then set the four values in `.env.example` on the host, using the `voting_app` login, and make the first officer:
 
-Works with any standard PostgreSQL server (local or hosted, e.g. Neon). Create a database:
-
-```bash
-createdb vote
+```sh
+npm run officer:create -- you@example.org "Your Name"
 ```
 
-### 4. Configure environment
+Keep `CODE_KEY` somewhere safe. If it is lost or changed during voting, every code already handed out stops working and must be made again.
 
-```bash
-cp .env.example .env.local
+## Who can do what
+
+| | Returning officer | Election teacher | Code desk |
+| --- | --- | --- | --- |
+| Set up posts and candidates | yes | yes | no |
+| Approve, extend, close, count, cancel | yes | no | no |
+| Make, print and replace codes | yes | no | yes |
+| See turnout, and results after the count | yes | yes | yes |
+| Staff accounts and activity | yes | no | no |
+
+## Checks
+
+```sh
+npm run typecheck
+npm test                            # the rules, on a throwaway local database
+npm run build && npm run test:http  # a whole election through the pages
 ```
 
-Edit `.env.local` (URL-encode special characters in the password, e.g. `@` → `%40`):
-
-```
-DATABASE_URL="postgresql://user:password@localhost:5432/vote"
-JWT_SECRET="replace-with-a-long-random-secret"
-```
-
-### 5. Set up the database schema
-
-```bash
-psql "postgresql://user:password@localhost:5432/vote" -f lib/schema.sql
-```
-
-The default admin login is `admin` / `admin123` (change it in Settings after logging in).
-
-### 6. Run locally
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) — you'll be redirected to `/admin`.
-
----
-
-## Deploying to Vercel
-
-```bash
-npm install -g vercel
-vercel
-```
-
-Add `DATABASE_URL` and `JWT_SECRET` in your Vercel project's **Environment Variables** settings.
-
----
-
-## Project Structure
-
-```
-vote/
-├── app/
-│   ├── admin/
-│   │   ├── layout.tsx          # Sidebar navigation
-│   │   ├── page.tsx            # Dashboard
-│   │   ├── elections/
-│   │   │   ├── page.tsx        # Elections list
-│   │   │   ├── new/page.tsx    # Create election
-│   │   │   └── [id]/page.tsx   # Manage election + candidates
-│   │   └── students/
-│   │       └── page.tsx        # Student registry
-│   ├── api/
-│   │   ├── elections/          # CRUD elections
-│   │   ├── positions/          # CRUD positions
-│   │   ├── candidates/         # CRUD candidates
-│   │   └── students/           # CRUD students (PIN hashed)
-│   ├── globals.css
-│   └── layout.tsx
-├── lib/
-│   ├── db.ts                   # Neon query helpers
-│   └── schema.sql              # Database schema
-├── .env.example
-└── README.md
-```
-
----
-
-## Database Design
-
-Votes are stored **without linking to the student who cast them**.
-Student participation (who voted) is tracked separately in `voter_records`.
-This guarantees ballot secrecy while preventing double voting.
-
-```
-elections → positions → candidates
-students  → voter_records (who voted, not what they chose)
-           → votes (what was chosen, not who chose)
-```
-
----
-
-## Roadmap
-
-- [x] Admin panel — elections, positions, candidates
-- [x] Student registry with PIN hashing
-- [ ] Student voting interface
-- [ ] Real-time results dashboard
-- [ ] CSV bulk import for students
-- [ ] Printable results certificate
-- [ ] Admin authentication (protect the admin panel)
+`TEST_DATABASE_URL` names the local server for tests. `BIODATA_SQL_DIR` runs them on the biodata system's own database files.
